@@ -22,3 +22,29 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment files
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.docker
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# API
+api/node_modules/
+api/dist/
+
+# Playwright
+e2e/videos/
+playwright-report/
+test-results/
+
+# Vercel
+.vercel/
+
+# Root node_modules (for CI pg install)
+/node_modules/

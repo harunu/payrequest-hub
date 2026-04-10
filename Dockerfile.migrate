@@ -1,0 +1,6 @@
+FROM node:20-alpine
+WORKDIR /app
+RUN npm install pg
+COPY scripts/migrate.js ./
+COPY supabase/migrations/ ./supabase/migrations/
+CMD ["node", "migrate.js"]
