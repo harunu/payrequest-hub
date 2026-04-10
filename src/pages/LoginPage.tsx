@@ -74,7 +74,7 @@ export default function LoginPage() {
           </div>
 
           {isSent ? (
-            <div className="rounded-lg bg-green-50 p-3 text-center text-sm font-medium text-green-700">
+            <div className="rounded-lg bg-success/10 p-3 text-center text-sm font-medium text-success">
               ✓ Check your inbox! The link expires in 10 minutes.
             </div>
           ) : (
