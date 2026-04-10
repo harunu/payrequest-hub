@@ -86,8 +86,8 @@ export default function LoginPage() {
         </form>
 
         {isDockerMode && (
-          <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
-            <p className="mb-3 text-xs font-semibold text-amber-700">⚡ Local Dev — Quick Login:</p>
+          <div className="mt-6 rounded-lg border border-warning/30 bg-warning/10 p-4">
+            <p className="mb-3 text-xs font-semibold text-warning">⚡ Local Dev — Quick Login:</p>
             <div className="flex gap-2">
               <Button
                 variant="outline"
