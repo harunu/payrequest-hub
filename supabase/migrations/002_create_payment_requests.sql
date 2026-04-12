@@ -10,8 +10,7 @@ CREATE TABLE IF NOT EXISTS payment_requests (
                      CHECK (status IN ('PENDING','PAID','DECLINED','CANCELLED')),
   shareable_token  TEXT UNIQUE NOT NULL DEFAULT gen_random_uuid()::text,
   created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
-  expires_at       TIMESTAMPTZ NOT NULL
-                     GENERATED ALWAYS AS (created_at + INTERVAL '7 days') STORED,
+  expires_at       TIMESTAMPTZ NOT NULL DEFAULT now() + INTERVAL '7 days',
   paid_at          TIMESTAMPTZ,
   declined_at      TIMESTAMPTZ,
   cancelled_at     TIMESTAMPTZ,
