@@ -21,7 +21,7 @@ jobs:
             api/package-lock.json
       - name: Check frontend
         working-directory: frontend
-        run: npm ci && npm run build
+        run: npm ci --legacy-peer-deps && npm run build
       - name: Check API
         working-directory: api
         run: npm ci && npm run type-check
@@ -71,7 +71,7 @@ jobs:
         run: npm ci && npm run build && node dist/server.js &
       - name: Build and start frontend
         working-directory: frontend
-        run: npm ci && npm run build && npm run preview -- --port 5173 &
+        run: npm ci --legacy-peer-deps && npm run build && npm run preview -- --port 5173 &
       - name: Install Playwright
         run: npx playwright install --with-deps chromium
       - name: Wait for services

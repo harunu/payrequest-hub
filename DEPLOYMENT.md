@@ -4,121 +4,95 @@
 
 ---
 
-## Step 1 — Get your Supabase Service Role Key
+## Quick Reference
 
-Supabase recently moved API keys to a new location. Follow these exact steps:
+| Item | Value |
+|---|---|
+| GitHub repo | https://github.com/harunu/payrequest-hub |
+| Supabase dashboard | https://supabase.com/dashboard/project/sxmgxdapctuksbovlplg |
+| Supabase URL | `https://sxmgxdapctuksbovlplg.supabase.co` |
+| Supabase anon key | `sb_publishable_8NX-nkKrZvP3hMP5giMXtA_iDdB0C85` |
+| Local frontend | http://localhost:8080 |
+| Local API health | http://localhost:4000/api/health |
 
-1. Go to your Supabase dashboard: https://supabase.com/dashboard/project/sxmgxdapctuksbovlplg
-2. In the **left sidebar**, click **Settings** (gear icon, near the bottom)
-3. In the Settings submenu, click **Data API**
-4. Scroll down to the section called **Project API keys**
-5. You will see two keys:
-   - `anon` / `public` — already in your `.env.example`
-   - `service_role` — click **Reveal** and copy this one
-6. Save it somewhere safe — you'll paste it into Vercel in Step 3
+---
+
+## Step 1 — Get your Supabase keys
+
+1. Go to your [Supabase dashboard](https://supabase.com/dashboard/project/sxmgxdapctuksbovlplg)
+2. In the left sidebar click **Settings** (gear icon) → **Data API**
+3. Scroll to **Project API keys** — copy the `service_role` key (click **Reveal**)
 
 ---
 
 ## Step 2 — Get your Supabase Database URL
 
-The API connects directly to PostgreSQL (for payment request data). You need the connection string:
-
-1. In the Supabase sidebar, click **Settings** → **Database**
-2. Scroll down to **Connection string**
-3. Select the **Transaction** tab (port 6543 — required for Vercel serverless)
-4. Copy the connection string. It looks like:
+1. In the Supabase sidebar click **Settings** → **Database**
+2. Scroll to **Connection string** → select the **Transaction** tab (port 6543)
+3. Copy the string — it looks like:
    ```
    postgresql://postgres.sxmgxdapctuksbovlplg:[YOUR-PASSWORD]@aws-0-eu-central-1.pooler.supabase.com:6543/postgres
    ```
-5. Replace `[YOUR-PASSWORD]` with your Supabase database password
-   - If you don't remember it: Settings → Database → scroll to **Database password** → click **Reset database password**
-6. Save the full connection string — you'll paste it into Vercel in Step 3
+4. Replace `[YOUR-PASSWORD]` with your database password
+   - Forgot it? Settings → Database → scroll to **Database password** → **Reset database password**
+
+> **Must use Transaction pooler (port 6543)**, not Direct connection (port 5432). Vercel serverless functions cannot hold persistent connections.
 
 ---
 
-## Step 3 — Add Auth Redirect URLs in Supabase
+## Step 3 — Deploy to Vercel
 
-1. In the left sidebar, click **Authentication**
-2. Click **URL Configuration**
-3. Under **Redirect URLs**, click **Add URL** and add:
-   ```
-   http://localhost:4000/api/auth/callback
-   ```
-4. Click **Save**
-5. You will add your Vercel URL here again after Step 4
+### 3a. Import your repo
 
----
+1. Go to [vercel.com/new](https://vercel.com/new) and import **payrequest-hub**
+2. Leave Framework Preset and Root Directory as detected
+3. Leave Build and Output settings as defaults — `vercel.json` handles them
 
-## Step 4 — Create and Configure a Vercel Project
-
-### 4a. Import your repo
-
-1. Go to: https://vercel.com/new
-2. If prompted, log in with GitHub
-3. You will see a list of your GitHub repos — find **payrequest-hub** and click **Import**
-
-### 4b. Configure before deploying
-
-On the configuration screen you will see sections: Framework Preset, Root Directory, Build Settings, Environment Variables.
-
-- **Framework Preset:** leave as detected (Vite or Other)
-- **Root Directory:** leave as `/` (the repo root)
-- **Build and Output settings:** leave as defaults — `vercel.json` already handles this
-
-### 4c. Add Environment Variables
-
-Scroll to the **Environment Variables** section and add these one by one.
-Click **Add** after each one:
+### 3b. Add Environment Variables
 
 | Name | Value |
 |---|---|
-| `DATABASE_URL` | _(the Transaction pooler connection string from Step 2)_ |
+| `DATABASE_URL` | _(Transaction pooler URL from Step 2)_ |
 | `SUPABASE_URL` | `https://sxmgxdapctuksbovlplg.supabase.co` |
 | `SUPABASE_ANON_KEY` | `sb_publishable_8NX-nkKrZvP3hMP5giMXtA_iDdB0C85` |
-| `SUPABASE_SERVICE_ROLE_KEY` | _(the service_role key you copied in Step 1)_ |
-| `SESSION_SECRET` | _(open Terminal and run `openssl rand -base64 32`, paste the output)_ |
+| `SUPABASE_SERVICE_ROLE_KEY` | _(service_role key from Step 1)_ |
+| `SESSION_SECRET` | _(run `openssl rand -base64 32` and paste output)_ |
 | `DOCKER_MODE` | `false` |
-| `VITE_API_URL` | _(leave completely empty — do not type anything)_ |
+| `VITE_API_URL` | _(leave completely empty)_ |
 | `VITE_DOCKER_MODE` | `false` |
 
-> **Note:** `FRONTEND_URL` is not needed yet — Vercel sets its own `VERCEL_URL` automatically for the first deploy. You will add `FRONTEND_URL` in Step 5 once you have a stable production URL.
+### 3c. Deploy
 
-### 4d. Deploy
-
-Click **Deploy**. Vercel will build and deploy — this takes about 2 minutes.
-When done, you will see a URL like: `https://payrequest-hub-abc123.vercel.app`
-**Copy this URL** — you need it in Steps 5 and 6.
+Click **Deploy**. After ~2 minutes you'll get a URL like `https://payrequest-hub-abc123.vercel.app`.
+**Copy this URL** — you need it in Steps 4 and 5.
 
 ---
 
-## Step 5 — Set FRONTEND_URL in Vercel and Redeploy
+## Step 4 — Add FRONTEND_URL to Vercel
 
-Now that you have your Vercel URL, add it as an env var so CORS and shareable links work correctly:
+Now that you have your production URL, set it so CORS and shareable links work:
 
-1. Go to your Vercel project → **Settings** → **Environment Variables**
-2. Click **Add New** and add:
+1. Vercel project → **Settings** → **Environment Variables** → **Add New**
 
 | Name | Value |
 |---|---|
 | `FRONTEND_URL` | `https://payrequest-hub-abc123.vercel.app` _(your actual URL)_ |
 
-3. Click **Save**
-4. Go to the **Deployments** tab → click the three-dot menu on the latest deployment → **Redeploy**
-
-> `FRONTEND_URL` is used by the API for CORS headers (allowing browser requests) and for generating shareable payment links. Without it the first deploy works, but shareable link URLs will be wrong until you set it.
+2. **Deployments** tab → three-dot menu on latest → **Redeploy**
 
 ---
 
-## Step 6 — Finish Supabase Auth Configuration
+## Step 5 — Configure Supabase Auth
 
-1. Go to your project: https://supabase.com/dashboard/project/sxmgxdapctuksbovlplg
+Do this once after you have your production URL.
+
+1. Go to your [Supabase dashboard](https://supabase.com/dashboard/project/sxmgxdapctuksbovlplg)
 2. Left sidebar → **Authentication** → **URL Configuration**
-3. Set **Site URL** to your Vercel URL:
+3. Set **Site URL**:
    ```
    https://payrequest-hub-abc123.vercel.app
    ```
-   _(replace with your actual URL)_
-4. Under **Redirect URLs**, click **Add URL** and add:
+4. Under **Redirect URLs** → **Add URL**:
    ```
    https://payrequest-hub-abc123.vercel.app/api/auth/callback
    ```
@@ -126,41 +100,28 @@ Now that you have your Vercel URL, add it as an env var so CORS and shareable li
 
 ---
 
-## Step 7 — Set up GitHub Secrets for Auto-Deploy (CI/CD)
+## Step 6 — GitHub Actions CI/CD
 
-Every time you push to `main`, GitHub Actions will automatically deploy to Vercel.
-You need to give GitHub three secret values from Vercel.
+### Setup (already configured)
 
-### 7a. Get your Vercel Token
+Vercel's GitHub auto-deploy is **disabled**. Deployments are triggered exclusively via GitHub Actions:
 
-1. Go to: https://vercel.com/account/tokens
-2. Click **Create Token**
-3. Give it a name (e.g. `github-actions`) and click **Create**
-4. Copy the token — you only see it once
+- **`ci.yml`** — runs on every push to any branch: lint, type-check, E2E tests. No secrets needed.
+- **`deploy.yml`** — runs on push to `main` only: deploys to Vercel. Requires 3 secrets.
 
-### 7b. Get your Vercel Org ID and Project ID
+### Required GitHub secrets
 
-1. Go to your Vercel project settings:
-   `https://vercel.com/[your-username]/payrequest-hub/settings`
-2. Scroll to the bottom of the **General** tab
-3. Copy **Project ID**
-4. Go to your account/team settings at https://vercel.com/account
-   and copy **Team ID** (or your personal account ID if no team)
+Go to [GitHub repo → Settings → Secrets → Actions](https://github.com/harunu/payrequest-hub/settings/secrets/actions):
 
-### 7c. Add secrets to GitHub
-
-1. Go to: https://github.com/harunu/payrequest-hub/settings/secrets/actions
-2. Click **New repository secret** three times, adding:
-
-| Secret Name | Value |
+| Secret | Where to find it |
 |---|---|
-| `VERCEL_TOKEN` | _(from Step 7a)_ |
-| `VERCEL_PROJECT_ID` | _(from Step 7b)_ |
-| `VERCEL_ORG_ID` | _(Team ID or account ID from Step 7b)_ |
+| `VERCEL_TOKEN` | [vercel.com/account/tokens](https://vercel.com/account/tokens) → **Create Token** |
+| `VERCEL_PROJECT_ID` | Vercel project → **Settings** → scroll to bottom → **Project ID** |
+| `VERCEL_ORG_ID` | [vercel.com/account](https://vercel.com/account) → scroll to bottom → **Team ID** (or personal account ID) |
 
 ---
 
-## Step 8 — Run Locally with Docker
+## Step 7 — Run Locally with Docker
 
 No local installs needed — only Docker Desktop.
 
@@ -179,7 +140,7 @@ docker compose up --build
 
 ---
 
-## Step 9 — Run E2E Tests (Docker)
+## Step 8 — Run E2E Tests (Docker)
 
 All tests run inside Docker — no local Node.js or Playwright install needed.
 
@@ -199,21 +160,7 @@ docker compose build playwright && docker compose --profile test run --rm playwr
 ## Notes
 
 - **Magic link login** only works in production (Vercel) where Supabase can send real emails. In Docker, always use the Quick Login buttons.
-- **VITE_API_URL** must be left **empty** on Vercel (frontend and API share the same domain). It is only used in Docker to distinguish the API endpoint.
+- **VITE_API_URL** must be left **empty** on Vercel — frontend and API share the same domain.
 - **DOCKER_MODE=false** on Vercel disables the dev-session endpoint and enables Supabase JWT auth.
-- **DATABASE_URL** must use the **Transaction pooler** (port 6543), not the Direct connection (port 5432). Serverless functions cannot hold persistent connections.
+- **DATABASE_URL** must use the **Transaction pooler** (port 6543), not Direct (port 5432).
 - **Service Role Key** and **DATABASE_URL** are secrets — never commit them to git.
-
----
-
-## Quick Reference
-
-| Item | Value |
-|---|---|
-| GitHub repo | https://github.com/harunu/payrequest-hub |
-| Supabase dashboard | https://supabase.com/dashboard/project/sxmgxdapctuksbovlplg |
-| Supabase URL | `https://sxmgxdapctuksbovlplg.supabase.co` |
-| Supabase anon key | `sb_publishable_8NX-nkKrZvP3hMP5giMXtA_iDdB0C85` |
-| Local frontend | http://localhost:8080 |
-| Local API health | http://localhost:4000/api/health |
-| Run E2E tests | `docker compose --profile test run --rm playwright` |
