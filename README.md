@@ -4,7 +4,21 @@ A P2P payment request app — request money from friends, track requests, pay or
 
 ## Live Demo
 
-_(Add Vercel URL after deployment)_
+**https://payrequest-hub.vercel.app**
+
+Sign in with your email — a magic link will be sent to your inbox.
+
+## E2E Test Videos
+
+Test videos are recorded automatically on every CI run.
+**[Download from GitHub Actions → playwright-videos artifact](https://github.com/harunu/payrequest-hub/actions)**
+
+To watch locally, run the Docker stack then:
+```bash
+docker compose up --build -d
+docker compose --profile test run --rm playwright
+# Videos exported to e2e/videos/ on your machine
+```
 
 ## Run Locally with Docker
 
@@ -56,10 +70,12 @@ See [DEPLOYMENT.md](./DEPLOYMENT.md) for step-by-step instructions.
 
 | Variable | Value |
 |---|---|
+| `DATABASE_URL` | Supabase Transaction pooler URL (port 6543) |
 | `SUPABASE_URL` | Your Supabase project URL |
 | `SUPABASE_ANON_KEY` | Supabase anon/public key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (secret) |
 | `SESSION_SECRET` | Random 32-char string (`openssl rand -base64 32`) |
+| `FRONTEND_URL` | Your Vercel production URL (e.g. `https://payrequest-hub.vercel.app`) |
 | `DOCKER_MODE` | `false` |
 | `VITE_API_URL` | _(leave empty — same domain on Vercel)_ |
 | `VITE_DOCKER_MODE` | `false` |
@@ -88,7 +104,8 @@ payrequest-hub/
 │       ├── lib/api.ts # All API calls (fetch with credentials)
 │       └── context/   # Auth state
 ├── api/               # Hono API (Node.js + Vercel serverless)
-│   └── src/
+│   ├── index.ts       # Vercel entry point (single serverless function)
+│   └── _src/          # Source (prefixed _ so Vercel ignores as functions)
 │       ├── routes/    # auth, requests, public
 │       ├── middleware/ # requireAuth, CORS
 │       └── lib/       # db, decimal, formatters
@@ -106,3 +123,4 @@ payrequest-hub/
 - **HTTP-only cookie** — session token never accessible via JavaScript (XSS-safe)
 - **decimal.js for all money** — avoids floating point rounding errors (e.g. `0.1 + 0.2 ≠ 0.3`)
 - **Shareable token** separate from UUID — `/request/:token/public` is safe to share, not guessable
+- **Single Vercel function** — all API routes in one function (`api/index.ts`) to stay within Hobby plan limits

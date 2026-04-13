@@ -29,7 +29,7 @@ authRoutes.post("/magic-link", async (c) => {
     })
     if (error) {
       console.error("Supabase signInWithOtp error:", error.message)
-      return c.json({ error: "Failed to send magic link" }, 500)
+      return c.json({ error: "Failed to send magic link", details: error.message }, 500)
     }
     return c.json({ message: "Magic link sent" }, 201)
   } catch (err) {
