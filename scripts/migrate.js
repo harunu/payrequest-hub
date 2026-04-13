@@ -1,11 +1,8 @@
 import pg from "pg"
 import fs from "fs"
 import path from "path"
-import { fileURLToPath } from "url"
 
 const { Client } = pg
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-
 const client = new Client({ connectionString: process.env.DATABASE_URL })
 
 async function run() {
@@ -15,7 +12,8 @@ async function run() {
   await client.query("BEGIN")
   try {
     // Run migrations in order (skip 003 which has auth.uid() Supabase-only and 004 which is Supabase-only)
-    const migrationsDir = path.join(__dirname, "supabase", "migrations")
+    // process.cwd() = repo root in both GitHub Actions and Docker (WORKDIR /app with files copied flat)
+    const migrationsDir = path.join(process.cwd(), "supabase", "migrations")
     const files = fs
       .readdirSync(migrationsDir)
       .filter(f => f.endsWith(".sql") && !f.includes("003") && !f.includes("004"))
