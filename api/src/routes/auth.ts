@@ -160,5 +160,6 @@ authRoutes.get("/dev-session", async (c) => {
     .sign(secret)
 
   setSessionCookie(c, token)
-  return c.redirect("/dashboard")
+  const frontendUrl = process.env.FRONTEND_URL ?? "http://localhost:8080"
+  return c.redirect(`${frontendUrl}/dashboard`)
 })

@@ -76,7 +76,7 @@ test.describe('T-E2E-07: Paid reflects for sender', () => {
   test('sender should see PAID status', async ({ page }) => {
     await loginAs(page, TEST_USER_1)
     await page.click('text=Sent')
-    await expect(page.getByText('PAID')).toBeVisible()
+    await expect(page.getByText('PAID').first()).toBeVisible()
   })
 })
 
@@ -141,7 +141,7 @@ test.describe('T-E2E-11: Filter by status', () => {
     await loginAs(page, TEST_USER_1)
     await page.click('text=Sent')
     // Click PAID filter
-    await page.getByRole('button', { name: /PAID/i }).click()
+    await page.getByRole('button', { name: /PAID/i }).first().click()
     const statuses = await page.getByText('PENDING').count()
     expect(statuses).toBe(0)
   })

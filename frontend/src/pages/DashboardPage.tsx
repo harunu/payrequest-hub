@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -7,9 +7,8 @@ import { DashboardTabs } from "@/components/DashboardTabs"
 import { FilterBar } from "@/components/FilterBar"
 import { RequestCard } from "@/components/RequestCard"
 import { EmptyState } from "@/components/EmptyState"
-import { mockSentRequests, mockReceivedRequests } from "@/lib/mockData"
 import { toast } from "sonner"
-import { payRequest, declineRequest } from "@/lib/api"
+import { getRequests, payRequest, declineRequest } from "@/lib/api"
 import type { PaymentRequest } from "@/types"
 
 export default function DashboardPage() {
@@ -17,8 +16,24 @@ export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<"sent" | "received">("sent")
   const [statusFilter, setStatusFilter] = useState("All")
   const [search, setSearch] = useState("")
-  const [sentRequests, setSentRequests] = useState<PaymentRequest[]>(mockSentRequests)
-  const [receivedRequests, setReceivedRequests] = useState<PaymentRequest[]>(mockReceivedRequests)
+  const [sentRequests, setSentRequests] = useState<PaymentRequest[]>([])
+  const [receivedRequests, setReceivedRequests] = useState<PaymentRequest[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+    setIsLoading(true)
+    Promise.all([getRequests("sent"), getRequests("received")])
+      .then(([sent, received]) => {
+        if (!cancelled) {
+          setSentRequests(sent)
+          setReceivedRequests(received)
+        }
+      })
+      .catch(() => toast.error("Failed to load requests."))
+      .finally(() => { if (!cancelled) setIsLoading(false) })
+    return () => { cancelled = true }
+  }, [])
 
   const currentList = activeTab === "sent" ? sentRequests : receivedRequests
 
@@ -71,7 +86,7 @@ export default function DashboardPage() {
           className="mb-6 w-full sm:w-auto"
         >
           <Plus className="mr-2 h-4 w-4" />
-          Request Money
+          New Request
         </Button>
 
         <DashboardTabs
@@ -91,7 +106,9 @@ export default function DashboardPage() {
         </div>
 
         <div className="mt-4 flex flex-col gap-3">
-          {filtered.length === 0 ? (
+          {isLoading ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">Loading...</p>
+          ) : filtered.length === 0 ? (
             <EmptyState tab={activeTab} />
           ) : (
             filtered.map(req => (

@@ -29,8 +29,9 @@ export default function RequestDetailPage() {
   const { user } = useAuth()
   const [request, setRequest] = useState<PaymentRequest | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [actionState, setActionState] = useState<"idle" | "paying" | "paid" | "declined" | "cancelled">("idle")
+  const [actionState, setActionState] = useState<"idle" | "paying" | "paid" | "declining" | "declined" | "cancelled">("idle")
   const [showCancelModal, setShowCancelModal] = useState(false)
+  const [showDeclineModal, setShowDeclineModal] = useState(false)
 
   useEffect(() => {
     if (!id) return
@@ -47,8 +48,11 @@ export default function RequestDetailPage() {
   const handlePay = async () => {
     setActionState("paying")
     try {
-      const updated = await payRequest(request.id)
-      setRequest(updated)
+      const [updated] = await Promise.all([
+        payRequest(request.id),
+        new Promise(resolve => setTimeout(resolve, 2000)), // min 2s loading per spec
+      ])
+      setRequest(updated as typeof request)
       setActionState("paid")
     } catch {
       setActionState("idle")
@@ -56,9 +60,15 @@ export default function RequestDetailPage() {
   }
 
   const handleDecline = async () => {
-    const updated = await declineRequest(request.id)
-    setRequest(updated)
-    setActionState("declined")
+    setShowDeclineModal(false)
+    setActionState("declining")
+    try {
+      const updated = await declineRequest(request.id)
+      setRequest(updated)
+      setActionState("declined")
+    } catch {
+      setActionState("idle")
+    }
   }
 
   const handleCancel = async () => {
@@ -86,7 +96,8 @@ export default function RequestDetailPage() {
         <Navbar />
         <main className="mx-auto max-w-lg px-4 pt-20 pb-8">
           <PaymentConfirmation senderName={request.sender_name} amount={request.amount} />
-          <div className="mt-4 text-center">
+          <div className="mt-4 flex flex-col items-center gap-3 text-center">
+            <RequestStatusBadge status="PAID" />
             <Link to="/dashboard" className="text-sm text-primary hover:underline">← Back to Dashboard</Link>
           </div>
         </main>
@@ -188,13 +199,13 @@ export default function RequestDetailPage() {
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button className="flex-1" onClick={handlePay} disabled={actionState === "paying"}>
                 {actionState === "paying" ? (
-                  <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Processing payment…</>
+                  <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Processing…</>
                 ) : (
                   `Pay ${formatAmount(request.amount)}`
                 )}
               </Button>
-              <Button variant="outline" className="flex-1 text-destructive hover:text-destructive" onClick={handleDecline}>
-                Decline
+              <Button variant="outline" className="flex-1 text-destructive hover:text-destructive" onClick={() => setShowDeclineModal(true)} disabled={actionState === "declining"}>
+                {actionState === "declining" ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Declining…</> : "Decline"}
               </Button>
             </div>
           )}
@@ -245,6 +256,17 @@ export default function RequestDetailPage() {
         destructive
         onConfirm={handleCancel}
         onCancel={() => setShowCancelModal(false)}
+      />
+
+      <ConfirmModal
+        isOpen={showDeclineModal}
+        title="Decline this request?"
+        body={`This will decline the ${formatAmount(request.amount)} request from ${request.sender_name}.`}
+        confirmLabel="Yes, Decline"
+        cancelLabel="Keep"
+        destructive
+        onConfirm={handleDecline}
+        onCancel={() => setShowDeclineModal(false)}
       />
     </div>
   )

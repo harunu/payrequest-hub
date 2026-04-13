@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { ArrowLeft, Loader2, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -18,6 +18,13 @@ export default function NewRequestPage() {
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [isLoading, setIsLoading] = useState(false)
   const [success, setSuccess] = useState<{ amount: string; recipient: string } | null>(null)
+
+  // Auto-redirect to dashboard 1.5s after successful creation
+  useEffect(() => {
+    if (!success) return
+    const t = setTimeout(() => navigate("/dashboard"), 1500)
+    return () => clearTimeout(t)
+  }, [success, navigate])
 
   const validateField = (field: string, value: string) => {
     let err: string | null = null
@@ -48,8 +55,9 @@ export default function NewRequestPage() {
       const normalizedAmount = `${d}.${(c ?? "00").padEnd(2, "0")}`
       await createRequest({ recipient_contact: recipient, amount: normalizedAmount, note: note || undefined })
       setSuccess({ amount: normalizedAmount, recipient })
-    } catch {
-      setErrors(prev => ({ ...prev, form: "Something went wrong. Please try again." }))
+    } catch (err: unknown) {
+      const apiError = (err as { error?: string })?.error
+      setErrors(prev => ({ ...prev, form: apiError ?? "Something went wrong. Please try again." }))
     } finally {
       setIsLoading(false)
     }
@@ -93,6 +101,7 @@ export default function NewRequestPage() {
             <Label htmlFor="recipient">Send request to</Label>
             <Input
               id="recipient"
+              name="recipient_contact"
               placeholder="Email or phone number (+1 415 555 0101)"
               value={recipient}
               onChange={e => { setRecipient(e.target.value); if (touched.recipient) validateField("recipient", e.target.value) }}
@@ -111,6 +120,7 @@ export default function NewRequestPage() {
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-2xl font-bold text-muted-foreground">$</span>
               <Input
                 id="amount"
+                name="amount"
                 placeholder="0.00"
                 value={amount}
                 onChange={e => { setAmount(e.target.value); if (touched.amount) validateField("amount", e.target.value) }}
@@ -128,6 +138,7 @@ export default function NewRequestPage() {
             <Label htmlFor="note">Note (optional)</Label>
             <Textarea
               id="note"
+              name="note"
               placeholder="What's this for? e.g. Dinner, Rent…"
               rows={3}
               value={note}

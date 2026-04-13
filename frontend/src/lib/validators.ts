@@ -26,7 +26,7 @@ export function validateAmount(value: string): string | null {
   const dollars = parseInt(match[1], 10)
   const cents = decimals ? parseInt(decimals.padEnd(2, "0"), 10) : 0
   const total = dollars * 100 + cents
-  if (total <= 0) return "Amount must be greater than $0.00"
+  if (total <= 0) return "Amount must be greater than 0"
   if (total > 1000000) return "Amount cannot exceed $10,000.00"
   return null
 }

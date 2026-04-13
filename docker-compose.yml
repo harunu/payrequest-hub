@@ -1,5 +1,3 @@
-version: '3.9'
-
 services:
   db:
     image: postgres:15-alpine
@@ -36,7 +34,7 @@ services:
     environment:
       PORT: 4000
       DATABASE_URL: postgres://payrequest:payrequest@db:5432/payrequest
-      FRONTEND_URL: http://localhost:5173
+      FRONTEND_URL: http://localhost:8080
       DOCKER_MODE: "true"
       SESSION_SECRET: docker-local-secret-change-in-production
       NODE_ENV: development
@@ -49,12 +47,33 @@ services:
       context: .
       dockerfile: Dockerfile.frontend
     ports:
-      - "5173:5173"
+      - "8080:8080"
     environment:
-      VITE_API_URL: http://localhost:4000
+      VITE_API_URL: ""
       VITE_DOCKER_MODE: "true"
+      # Vite dev server proxies /api/* to api:4000 inside Docker network
+      VITE_PROXY_API_TARGET: http://api:4000
+    volumes:
+      - ./frontend/src:/app/src
     depends_on:
       - api
+
+  playwright:
+    build:
+      context: .
+      dockerfile: Dockerfile.playwright
+    environment:
+      # Inside Docker, browser reaches services by name
+      PLAYWRIGHT_BASE_URL: http://frontend:8080
+      # loginAs() navigates directly to API for dev-session
+      VITE_API_URL: http://api:4000
+    volumes:
+      # Videos written inside container are exported to host here
+      - ./e2e/videos:/app/e2e/videos
+    depends_on:
+      - frontend
+    profiles:
+      - test
 
 volumes:
   postgres_data:

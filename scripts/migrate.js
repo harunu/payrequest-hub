@@ -15,7 +15,7 @@ async function run() {
   await client.query("BEGIN")
   try {
     // Run migrations in order (skip 003 which has auth.uid() Supabase-only and 004 which is Supabase-only)
-    const migrationsDir = path.join(__dirname, "..", "supabase", "migrations")
+    const migrationsDir = path.join(__dirname, "supabase", "migrations")
     const files = fs
       .readdirSync(migrationsDir)
       .filter(f => f.endsWith(".sql") && !f.includes("003") && !f.includes("004"))

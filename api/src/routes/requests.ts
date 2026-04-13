@@ -10,9 +10,8 @@ type Env = { Variables: { user: SessionUser } }
 
 export const requestRoutes = new Hono<Env>()
 
-function getBaseUrl(c: { req: { url: string } }): string {
-  const url = new URL(c.req.url)
-  return `${url.protocol}//${url.host}`
+function getBaseUrl(): string {
+  return process.env.FRONTEND_URL ?? "http://localhost:8080"
 }
 
 // POST /api/requests
@@ -59,7 +58,7 @@ requestRoutes.post("/", requireAuth, async (c) => {
 
   if (!row) return c.json({ error: "Failed to create request" }, 500)
 
-  const baseUrl = getBaseUrl(c)
+  const baseUrl = getBaseUrl()
   return c.json(
     { id: row.id, shareable_url: `${baseUrl}/request/${row.shareable_token}/public` },
     201
@@ -71,7 +70,7 @@ requestRoutes.get("/", requireAuth, async (c) => {
   const user = c.get("user") as SessionUser
   const role = c.req.query("role") ?? "sent"
   const status = c.req.query("status") ?? "ALL"
-  const baseUrl = getBaseUrl(c)
+  const baseUrl = getBaseUrl()
 
   let sql: string
   let params: unknown[]
@@ -111,7 +110,7 @@ requestRoutes.get("/", requireAuth, async (c) => {
 requestRoutes.get("/:id", requireAuth, async (c) => {
   const user = c.get("user") as SessionUser
   const { id } = c.req.param()
-  const baseUrl = getBaseUrl(c)
+  const baseUrl = getBaseUrl()
 
   const row = await queryOne<Record<string, unknown>>(
     `SELECT pr.*, u.full_name as sender_name, u.email as sender_email
@@ -138,7 +137,7 @@ requestRoutes.get("/:id", requireAuth, async (c) => {
 requestRoutes.post("/:id/pay", requireAuth, async (c) => {
   const user = c.get("user") as SessionUser
   const { id } = c.req.param()
-  const baseUrl = getBaseUrl(c)
+  const baseUrl = getBaseUrl()
 
   const existing = await queryOne<Record<string, unknown>>(
     `SELECT pr.*, u.email as sender_email
@@ -190,7 +189,7 @@ requestRoutes.post("/:id/pay", requireAuth, async (c) => {
 requestRoutes.post("/:id/decline", requireAuth, async (c) => {
   const user = c.get("user") as SessionUser
   const { id } = c.req.param()
-  const baseUrl = getBaseUrl(c)
+  const baseUrl = getBaseUrl()
 
   const existing = await queryOne<Record<string, unknown>>(
     `SELECT pr.*, u.email as sender_email FROM payment_requests pr
@@ -233,7 +232,7 @@ requestRoutes.post("/:id/decline", requireAuth, async (c) => {
 requestRoutes.post("/:id/cancel", requireAuth, async (c) => {
   const user = c.get("user") as SessionUser
   const { id } = c.req.param()
-  const baseUrl = getBaseUrl(c)
+  const baseUrl = getBaseUrl()
 
   const existing = await queryOne<Record<string, unknown>>(
     `SELECT pr.*, u.email as sender_email FROM payment_requests pr
