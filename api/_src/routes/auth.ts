@@ -82,6 +82,24 @@ authRoutes.get("/callback", (c) => {
   return c.html(html)
 })
 
+// POST /api/auth/exchange — PKCE code → session (new Supabase default flow)
+authRoutes.post("/exchange", async (c) => {
+  const body = await c.req.json().catch(() => ({}))
+  const { code } = body as { code?: string }
+  if (!code) return c.json({ error: "Missing code" }, 400)
+
+  try {
+    const { supabase } = await import("../lib/supabase.js")
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code)
+    if (error || !data.session) return c.json({ error: "Invalid code" }, 401)
+    setSessionCookie(c, data.session.access_token)
+    return c.json({ ok: true })
+  } catch (err) {
+    console.error("Code exchange error:", err)
+    return c.json({ error: "Exchange failed" }, 500)
+  }
+})
+
 // POST /api/auth/token — validates Supabase access_token, sets cookie
 authRoutes.post("/token", async (c) => {
   const body = await c.req.json().catch(() => ({}))
