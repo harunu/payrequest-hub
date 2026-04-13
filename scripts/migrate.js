@@ -12,8 +12,8 @@ async function run() {
   await client.query("BEGIN")
   try {
     // Run migrations in order (skip 003 which has auth.uid() Supabase-only and 004 which is Supabase-only)
-    // process.cwd() = repo root in both GitHub Actions and Docker (WORKDIR /app with files copied flat)
-    const migrationsDir = path.join(process.cwd(), "supabase", "migrations")
+    // MIGRATIONS_DIR is set explicitly in GitHub Actions; falls back to process.cwd() for Docker
+    const migrationsDir = process.env.MIGRATIONS_DIR ?? path.join(process.cwd(), "supabase", "migrations")
     const files = fs
       .readdirSync(migrationsDir)
       .filter(f => f.endsWith(".sql") && !f.includes("003") && !f.includes("004"))

@@ -66,6 +66,8 @@ jobs:
         run: npm install pg
       - name: Run migrations
         run: node scripts/migrate.js
+        env:
+          MIGRATIONS_DIR: ${{ github.workspace }}/supabase/migrations
       - name: Build and start API
         working-directory: api
         run: npm ci && npm run build && node dist/server.js &
