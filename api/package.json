@@ -20,7 +20,7 @@
   "devDependencies": {
     "@types/node": "^22.16.5",
     "@types/pg": "^8.11.14",
-    "tsx": "^4.20.3",
+    "tsx": "^4.22.4",
     "typescript": "^5.8.3"
   }
 }
